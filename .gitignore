@@ -1,0 +1,33 @@
+# macOS
+.DS_Store
+
+# CMake / C++
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+*.o
+*.a
+*.so
+*.dylib
+
+# deal.II output
+*.vtk
+*.vtu
+*.pvtu
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Machine-learning data / generated arrays
+*.npz
+*.npy
+
+# Xcode
+DerivedData/
+xcuserdata/
