@@ -8,7 +8,7 @@ patched library under a separate prefix. It does not push an image.
 
 ## Recovered originals and source changes
 
-` sources/mg_transfer_prebuilt_codim.cc` and
+`sources/mg_transfer_prebuilt_codim.cc` and
 `sources/mg_constrained_dofs_codim.cc` were copied byte-for-byte from
 `/workspace/debug0930/debug/src/` in the retained container created from
 `fanyoung/dealii-codim:9.7.1`. SHA-256 digests are recorded beside them in
