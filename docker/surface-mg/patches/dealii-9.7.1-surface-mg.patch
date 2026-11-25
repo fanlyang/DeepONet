@@ -1,0 +1,158 @@
+--- a/source/multigrid/mg_transfer_prebuilt.inst.in
++++ b/source/multigrid/mg_transfer_prebuilt.inst.in
+@@ -37,3 +37,12 @@
+       LinearAlgebra::distributed::Vector<S1, ::dealii::MemorySpace::Host>>::
+       build<deal_II_dimension>(const DoFHandler<deal_II_dimension> &mg_dof);
+   }
++
++for (deal_II_dimension : DIMENSIONS; deal_II_space_dimension : SPACE_DIMENSIONS)
++  {
++#if deal_II_dimension == 2 && deal_II_space_dimension == 3
++    template void MGTransferPrebuilt<Vector<double>>::
++      build<deal_II_dimension, deal_II_space_dimension>(
++        const DoFHandler<deal_II_dimension, deal_II_space_dimension> &mg_dof);
++#endif
++  }
+--- a/source/multigrid/mg_level_global_transfer.inst.in
++++ b/source/multigrid/mg_level_global_transfer.inst.in
+@@ -143,3 +143,28 @@
+       const MGLevelObject<PETScWrappers::MPI::Vector> &) const;
+ #endif
+   }
++
++for (deal_II_dimension : DIMENSIONS; deal_II_space_dimension : SPACE_DIMENSIONS)
++  {
++#if deal_II_dimension == 2 && deal_II_space_dimension == 3
++    template void MGLevelGlobalTransfer<Vector<double>>::
++      fill_and_communicate_copy_indices<deal_II_dimension,
++                                        deal_II_space_dimension>(
++        const DoFHandler<deal_II_dimension, deal_II_space_dimension> &mg_dof);
++
++    template void MGLevelGlobalTransfer<Vector<double>>::copy_to_mg(
++      const DoFHandler<deal_II_dimension, deal_II_space_dimension> &,
++      MGLevelObject<Vector<double>> &,
++      const Vector<double> &) const;
++
++    template void MGLevelGlobalTransfer<Vector<double>>::copy_from_mg(
++      const DoFHandler<deal_II_dimension, deal_II_space_dimension> &,
++      Vector<double> &,
++      const MGLevelObject<Vector<double>> &) const;
++
++    template void MGLevelGlobalTransfer<Vector<double>>::copy_from_mg_add(
++      const DoFHandler<deal_II_dimension, deal_II_space_dimension> &,
++      Vector<double> &,
++      const MGLevelObject<Vector<double>> &) const;
++#endif
++  }
+--- a/source/multigrid/mg_constrained_dofs.inst.in
++++ b/source/multigrid/mg_constrained_dofs.inst.in
+@@ -46,3 +46,12 @@
+       const bool         add_level_constraints,
+       const bool         add_user_constraints) const;
+   }
++
++for (deal_II_dimension : DIMENSIONS; deal_II_space_dimension : SPACE_DIMENSIONS)
++  {
++#if deal_II_dimension == 2 && deal_II_space_dimension == 3
++    template void MGConstrainedDoFs::initialize(
++      const DoFHandler<deal_II_dimension, deal_II_space_dimension> &dof,
++      const MGLevelObject<IndexSet> &level_relevant_dofs);
++#endif
++  }
+--- a/source/multigrid/mg_tools.inst.in
++++ b/source/multigrid/mg_tools.inst.in
+@@ -38,6 +38,19 @@
+ 
+ #endif
+     \}
++  }
++
++for (deal_II_dimension : DIMENSIONS; deal_II_space_dimension : SPACE_DIMENSIONS)
++  {
++#if deal_II_dimension == 2 && deal_II_space_dimension == 3
++    namespace MGTools
++    \{
++      template void extract_inner_interface_dofs(
++        const DoFHandler<deal_II_dimension, deal_II_space_dimension>
++          &mg_dof_handler,
++        std::vector<IndexSet> &interface_dofs);
++    \}
++#endif
+   }
+ 
+ 
+--- a/source/multigrid/mg_transfer_prebuilt.cc
++++ b/source/multigrid/mg_transfer_prebuilt.cc
+@@ -366,6 +366,18 @@
+ 
+ 
+ // explicit instantiation
++// surface-mg: codimension-one assembled transfer instantiations
++
++#ifdef DEAL_II_WITH_TRILINOS
++template void MGTransferPrebuilt<TrilinosWrappers::MPI::Vector>::build<2, 3>(
++  const DoFHandler<2, 3> &);
++#endif
++
++#ifdef DEAL_II_WITH_PETSC
++template void MGTransferPrebuilt<PETScWrappers::MPI::Vector>::build<2, 3>(
++  const DoFHandler<2, 3> &);
++#endif
++
+ #include "multigrid/mg_transfer_prebuilt.inst"
+ 
+ 
+--- a/source/multigrid/mg_level_global_transfer.cc
++++ b/source/multigrid/mg_level_global_transfer.cc
+@@ -458,6 +458,30 @@
+ 
+ 
+ // explicit instantiation
++// surface-mg: codimension-one assembled transfer instantiations
++
++#ifdef DEAL_II_WITH_TRILINOS
++template void MGLevelGlobalTransfer<TrilinosWrappers::MPI::Vector>::fill_and_communicate_copy_indices<2, 3>(
++  const DoFHandler<2, 3> &);
++template void MGLevelGlobalTransfer<TrilinosWrappers::MPI::Vector>::copy_to_mg(
++  const DoFHandler<2, 3> &, MGLevelObject<TrilinosWrappers::MPI::Vector> &, const TrilinosWrappers::MPI::Vector &) const;
++template void MGLevelGlobalTransfer<TrilinosWrappers::MPI::Vector>::copy_from_mg(
++  const DoFHandler<2, 3> &, TrilinosWrappers::MPI::Vector &, const MGLevelObject<TrilinosWrappers::MPI::Vector> &) const;
++template void MGLevelGlobalTransfer<TrilinosWrappers::MPI::Vector>::copy_from_mg_add(
++  const DoFHandler<2, 3> &, TrilinosWrappers::MPI::Vector &, const MGLevelObject<TrilinosWrappers::MPI::Vector> &) const;
++#endif
++
++#ifdef DEAL_II_WITH_PETSC
++template void MGLevelGlobalTransfer<PETScWrappers::MPI::Vector>::fill_and_communicate_copy_indices<2, 3>(
++  const DoFHandler<2, 3> &);
++template void MGLevelGlobalTransfer<PETScWrappers::MPI::Vector>::copy_to_mg(
++  const DoFHandler<2, 3> &, MGLevelObject<PETScWrappers::MPI::Vector> &, const PETScWrappers::MPI::Vector &) const;
++template void MGLevelGlobalTransfer<PETScWrappers::MPI::Vector>::copy_from_mg(
++  const DoFHandler<2, 3> &, PETScWrappers::MPI::Vector &, const MGLevelObject<PETScWrappers::MPI::Vector> &) const;
++template void MGLevelGlobalTransfer<PETScWrappers::MPI::Vector>::copy_from_mg_add(
++  const DoFHandler<2, 3> &, PETScWrappers::MPI::Vector &, const MGLevelObject<PETScWrappers::MPI::Vector> &) const;
++#endif
++
+ #include "multigrid/mg_level_global_transfer.inst"
+ 
+ DEAL_II_NAMESPACE_CLOSE
+--- a/source/multigrid/mg_tools.cc
++++ b/source/multigrid/mg_tools.cc
+@@ -1468,7 +1468,7 @@
+             if (!face->at_boundary() || cell->has_periodic_neighbor(face_nr))
+               {
+                 // interior face
+-                const typename DoFHandler<dim>::cell_iterator neighbor =
++                const typename DoFHandler<dim, spacedim>::cell_iterator neighbor =
+                   cell->neighbor_or_periodic_neighbor(face_nr);
+ 
+                 // only process cell pairs if one or both of them are owned by
+@@ -1803,6 +1803,9 @@
+ 
+ 
+ // explicit instantiations
++// surface-mg: codimension-one assembled transfer instantiations
++
++
+ #include "multigrid/mg_tools.inst"
+ 
+ DEAL_II_NAMESPACE_CLOSE
