@@ -68,9 +68,10 @@ cmake --install /opt/surface-mg/build --prefix /opt/dealii-9.7.1-surface-mg
 ```
 
 The base image has Python 3.12, PyTorch 2.7.1+cpu and pybind11 2.13.6; the
-build preserves those installations. ONNX Runtime C++ is pinned to the
-upstream Linux AArch64 1.23.2 release bundle and installed separately at
-`/opt/onnxruntime`. To install or verify it by itself:
+build preserves those installations. ONNX Runtime C++ is built from the upstream `v1.23.2` source tag for Linux
+AArch64 and installed separately at `/opt/onnxruntime`. The source build uses
+`--build_shared_lib`, two jobs by default, and disables upstream unit tests;
+the project C++ API smoke test remains enabled. To install or verify it by itself:
 
 ```bash
 bash docker/surface-mg/install-onnxruntime.sh
